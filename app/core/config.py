@@ -1,7 +1,15 @@
+import os
 from functools import lru_cache
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def get_default_database_url() -> str:
+    # In Vercel serverless environment, SQLite must be written to /tmp
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/vakil_yantra_dev.db"
+    return "sqlite:///./vakil_yantra_dev.db"
 
 
 class Settings(BaseSettings):
@@ -32,7 +40,7 @@ class Settings(BaseSettings):
     supabase_service_role_key: str | None = None
     supabase_storage_bucket: str = "vakil-documents"
     max_upload_bytes: int = 50_000_000
-    database_url: str = "sqlite:///./vakil_yantra_dev.db"
+    database_url: str = Field(default_factory=get_default_database_url)
     auto_create_db: bool = True
 
     @property
